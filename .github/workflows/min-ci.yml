@@ -1,0 +1,35 @@
+name: Link and test
+on:
+  push:
+    branches:
+      - main
+      - init/v01
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
+        with:
+          version: '0.11.29'
+      - name: set up python
+        run: uv python install
+
+      - name: Install dev dependencies
+        run: uv sync --locked --all-extras --dev
+
+      - name: run link
+        run: make link
+
+      - name: run test
+        run: make test
+
+      - name: run main
+        run: make run
